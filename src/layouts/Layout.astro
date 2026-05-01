@@ -1,0 +1,75 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { 
+  title = "Q-Developments — Expert Web, Web3 & Discord Dev Studio",
+  description = "Q-Developments is a professional dev studio engineering digital products. Website Services, Discord Bot Development, Web3 & Blockchain, UI/UX Design, API Automation, and Custom Software."
+} = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#2B7FFF" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>{title}</title>
+  
+  <!-- Preload critical fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  
+  <!-- OG Tags -->
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Q-Developments" />
+</head>
+<body>
+  <slot />
+  
+  <!-- Global scroll reveal observer -->
+  <script>
+    // Theme initialization — light is default
+    const savedTheme = localStorage.getItem('q-dev-theme');
+    if (savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    
+    // Scroll reveal system
+    const observerOptions = { threshold: 0.12 };
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    function initReveals() {
+      document.querySelectorAll('.reveal:not(.visible)').forEach(el => {
+        revealObserver.observe(el);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', initReveals);
+    document.addEventListener('astro:page-load', initReveals);
+    
+    const mutationObs = new MutationObserver(() => initReveals());
+    mutationObs.observe(document.body, { childList: true, subtree: true });
+    
+    initReveals();
+  </script>
+</body>
+</html>
